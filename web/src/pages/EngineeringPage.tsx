@@ -9,7 +9,7 @@ export default function EngineeringPage() {
   const { title, intro, objective, services, responsibility } = engineeringContent;
   return (
     <>
-      <PageHeader title={title} intro={intro} image="drawing" action={{ label: 'Discuss your project', to: '/contact' }} />
+      <PageHeader title={title} intro={intro} image="drawing" action={{ label: 'Discuss your project', to: '/#location' }} />
       <section className="page-section creative-primary text-white" aria-labelledby="engineering-intro-title">
         <div className="container px-4 px-lg-5">
           <div className="row gx-4 gx-lg-5 justify-content-center text-center">
@@ -46,7 +46,7 @@ export default function EngineeringPage() {
               <h2 id="engineering-drawing-title">Professional responsibility</h2>
               <hr className="divider" />
               <p className="text-muted mb-4">{responsibility}</p>
-              <Link className="btn btn-primary btn-xl" to="/contact">Discuss your submission</Link>
+              <Link className="btn btn-primary btn-xl" to="/#location">Discuss your submission</Link>
             </div>
           </div>
         </div>

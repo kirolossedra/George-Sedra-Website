@@ -9,6 +9,5 @@ export const primaryNavigation: NavItem[] = [
   { label: 'Engineering', to: '/engineering' },
   { label: 'Real Estate', to: '/real-estate' },
   { label: 'About', to: '/about' },
-  { label: 'Contact', to: '/contact' },
   { label: 'Admin', to: '/admin' },
 ];

@@ -1,7 +1,6 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import AboutPage from './pages/AboutPage';
-import ContactPage from './pages/ContactPage';
 import EngineeringPage from './pages/EngineeringPage';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -16,7 +15,7 @@ export default function App() {
         <Route path="engineering" element={<EngineeringPage />} />
         <Route path="real-estate" element={<RealEstatePage />} />
         <Route path="about" element={<AboutPage />} />
-        <Route path="contact" element={<ContactPage />} />
+        <Route path="contact" element={<Navigate to="/#location" replace />} />
         <Route path="admin" element={<AdminPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

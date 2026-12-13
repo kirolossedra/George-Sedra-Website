@@ -25,7 +25,7 @@ export default function AboutPage() {
               <p className="about-profile-experience mb-4">{content.aboutExperience}</p>
               <p className="lead mb-3">{content.aboutIntro}</p>
               <p className="text-muted mb-4">{content.aboutBiography}</p>
-              <Link className="btn btn-primary btn-xl" to="/contact">Get in touch</Link>
+              <Link className="btn btn-primary btn-xl" to="/#location">Get in touch</Link>
             </div>
           </div>
         </div>

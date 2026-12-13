@@ -15,6 +15,7 @@ const businessDetails = {
   name: 'GS Engineering',
   url: 'https://georgesedra.com/',
   telephone: '+1-519-497-3950',
+  email: 'georgesedra10@gmail.com',
   address: {
     '@type': 'PostalAddress',
     streetAddress: '189 Queen St E',
@@ -42,7 +43,7 @@ export default function HomePage() {
               <h1 className="fw-bold mb-3" id="home-title">{content.homeTitle}</h1>
               <p className="about-profile-experience mb-4">{content.aboutExperience}</p>
               <p className="lead mb-4">{content.homeIntro}</p>
-              <Link className="btn btn-primary btn-xl" to="/contact">{content.homeAction}</Link>
+              <Link className="btn btn-primary btn-xl" to="/#location">{content.homeAction}</Link>
             </div>
           </div>
         </div>
@@ -59,7 +60,8 @@ export default function HomePage() {
                 Cambridge, ON N3C 2B3<br />
                 Canada
               </address>
-              <p className="mb-4"><a href="tel:+15194973950">519-497-3950</a></p>
+              <p className="mb-2"><a href="tel:+15194973950">519-497-3950</a></p>
+              <p className="mb-4"><a href="mailto:georgesedra10@gmail.com">georgesedra10@gmail.com</a></p>
               <div className="d-flex flex-wrap gap-3 align-items-center justify-content-center justify-content-lg-start">
                 <a className="btn btn-primary btn-xl" href={businessDirectionsUrl} target="_blank" rel="noopener noreferrer">Get directions</a>
                 <a className="btn btn-outline-primary btn-xl" href={businessMapsUrl} target="_blank" rel="noopener noreferrer">Google Maps</a>
