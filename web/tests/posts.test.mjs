@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../netlify/functions/posts.mjs';
 
-test('posts support public reads, admin-only publish/delete, pagination and photo retrieval', async (t) => {
+test('posts support public reads, admin-only publish/update/delete, pagination and photo retrieval', async (t) => {
   const oldFetch = globalThis.fetch;
   const oldNetlify = globalThis.Netlify;
   const vars = { ADMIN_EMAIL: 'owner@example.test', SUPABASE_URL: 'https://example.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_test', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' };
@@ -32,6 +32,14 @@ test('posts support public reads, admin-only publish/delete, pagination and phot
     }
     const inFeed = r => 'eq.' + r.feed === parsed.searchParams.get('feed');
     assert.ok(['eq.home', 'eq.real-estate', 'eq.engineering'].includes(parsed.searchParams.get('feed')));
+    if (options.method === 'PATCH') {
+      const row = rows.find(r => inFeed(r) && 'eq.' + r.id === parsed.searchParams.get('id'));
+      if (!row) return Response.json([]);
+      const changes = JSON.parse(options.body);
+      assert.ok(Object.keys(changes).every(key => ['body','photo_base64'].includes(key)));
+      Object.assign(row, changes);
+      return Response.json([{id: row.id, body: row.body, created_at: row.created_at}]);
+    }
     if (options.method === 'DELETE') {
       const index = rows.findIndex(r => inFeed(r) && 'eq.' + r.id === parsed.searchParams.get('id'));
       return Response.json(index < 0 ? [] : rows.splice(index, 1).map(r => ({id:r.id})));
@@ -78,6 +86,25 @@ test('posts support public reads, admin-only publish/delete, pagination and phot
   const im = await req('GET','?photo='+id);
   assert.equal(im.headers.get('Content-Type'),'image/jpeg');
   assert.equal(Buffer.from(await im.arrayBuffer()).toString('base64'),photo);
+  assert.equal((await req('PATCH','?id='+id,{body:'edited'},'')).status,401);
+  assert.equal((await req('PATCH','?id='+id,{body:'edited'},'__Host-gs-admin=session','https://other.test')).status,403);
+  assert.equal((await req('PATCH','?feed=real-estate&id='+id,{body:'wrong feed'})).status,404);
+  assert.equal((await req('PATCH','?id=bad',{body:'edited'})).status,400);
+  assert.equal((await req('PATCH','?id='+id,{body:'',photo})).status,400);
+  assert.equal((await req('PATCH','?id='+id,{body:'edited',photo:null})).status,400);
+  assert.equal((await req('PATCH','?id='+id,{body:'edited',photo:'PHN2Zz4='})).status,400);
+  const edited = await req('PATCH','?id='+id,{body:'edited',feed:'engineering',created_at:'2020-01-01'});
+  assert.equal(edited.status,200);
+  assert.deepEqual((await edited.json()).post,{id,body:'edited',created_at:'2026-01-01T12:00:00Z'});
+  assert.equal(Buffer.from(await (await req('GET','?photo='+id)).arrayBuffer()).toString('base64'),photo);
+  const newPhoto = Buffer.from([0xff,0xd8,0xff,0xe0,1,0xff,0xd9]).toString('base64');
+  assert.equal((await req('PATCH','?id='+id,{body:'edited again',photo:newPhoto})).status,200);
+  assert.equal(Buffer.from(await (await req('GET','?photo='+id)).arrayBuffer()).toString('base64'),newPhoto);
+  assert.equal((await (await req()).json()).posts[0].body,'edited again');
+  assert.equal((await req('PATCH','?feed=engineering&id='+engineeringId,{body:'updated project'})).status,200);
+  assert.equal((await (await req('GET','?feed=engineering')).json()).posts[0].body,'updated project');
+  assert.equal((await req('PATCH','?feed=real-estate&id='+realEstateId,{body:'updated property'})).status,200);
+  assert.equal((await (await req('GET','?feed=real-estate')).json()).posts[0].body,'updated property');
   assert.equal((await req('GET','?photo=invalid')).status,400);
   assert.equal((await req('GET','?page=-1')).status,400);
   assert.equal((await req('GET','?page=1')).status,200);

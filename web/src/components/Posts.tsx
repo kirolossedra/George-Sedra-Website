@@ -66,6 +66,9 @@ export default function Posts({ admin = false, feed = 'home' }: { admin?: boolea
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [photoVersions, setPhotoVersions] = useState<Record<string, number>>({});
+  const [editError, setEditError] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -118,6 +121,28 @@ export default function Posts({ admin = false, feed = 'home' }: { admin?: boolea
     finally { setBusy(false); }
   }
 
+  async function update(event: FormEvent<HTMLFormElement>, id: string) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const file = fields.get('photo');
+    const body = String(fields.get('body') || '').trim();
+    if (!body) { setEditError('Enter the post text.'); return; }
+    setBusy(true); setEditError(''); setError(''); setNotice('');
+    try {
+      const photo = file instanceof File && file.size ? await preparePhoto(file) : undefined;
+      const { post }: { post: Post } = await callApi(feedUrl(feed) + '&id=' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body, ...(photo ? { photo } : {}) }),
+      });
+      setData(previous => ({ ...previous, posts: previous.posts.map(item => item.id === id ? post : item) }));
+      if (photo) setPhotoVersions(previous => ({ ...previous, [id]: Date.now() }));
+      setEditingId(null);
+      setNotice('Post updated.');
+    } catch (e) { setEditError(e instanceof Error ? e.message : 'Could not update the post.'); }
+    finally { setBusy(false); }
+  }
+
   async function remove(id: string) {
     if (!window.confirm('Remove this post and its photo permanently?')) return;
     setBusy(true); setError(''); setNotice('');
@@ -139,7 +164,7 @@ export default function Posts({ admin = false, feed = 'home' }: { admin?: boolea
         <h2 className={admin ? 'h4 mb-4' : 'mb-4'} id={id}>{admin ? adminTitles[feed] : 'Posts'}</h2>
         {admin && (
           <form onSubmit={publish} className="mb-4">
-            <fieldset disabled={loading || busy}>
+            <fieldset disabled={loading || busy || editingId !== null}>
               <label htmlFor={photoId} className="form-label">Photo</label>
               <input className="form-control mb-3" id={photoId} name="photo" type="file" accept="image/*" required />
               <label htmlFor={bodyId} className="form-label">Text</label>
@@ -149,24 +174,47 @@ export default function Posts({ admin = false, feed = 'home' }: { admin?: boolea
           </form>
         )}
         {notice && <p role="status" className="alert alert-success">{notice}</p>}
-        {error && <div role="alert" className="alert alert-danger">{error} <button type="button" className="btn btn-sm btn-outline-primary ms-2" onClick={retry} disabled={busy}>Refresh</button></div>}
+        {error && <div role="alert" className="alert alert-danger">{error} <button type="button" className="btn btn-sm btn-outline-primary ms-2" onClick={retry} disabled={busy || editingId !== null}>Refresh</button></div>}
         {loading ? <p role="status" className="text-muted">Loading posts…</p> : !data.posts.length && !error ? <p className="text-muted mb-0">No posts yet.</p> : (
           <div className="row g-4">
             {data.posts.map(post => (
               <article key={post.id} className="col-md-6">
                 <div className="border rounded-4 overflow-hidden h-100">
-                  <img src={photoUrl(feed, post.id)} alt="" loading="lazy" decoding="async" className="d-block w-100" style={{ aspectRatio: '4 / 3', objectFit: 'contain', background: '#f6f6f6' }} />
+                  <img src={photoUrl(feed, post.id) + (photoVersions[post.id] ? "&v=" + photoVersions[post.id] : "")} alt="" loading="lazy" decoding="async" className="d-block w-100" style={{ aspectRatio: '4 / 3', objectFit: 'contain', background: '#f6f6f6' }} />
                   <div className="p-3 p-md-4">
                     <time className="text-muted small d-block mb-2" dateTime={post.created_at}>{dateFormatter.format(new Date(post.created_at))}</time>
-                    <p className="mb-0" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.body}</p>
-                    {admin && <button type="button" className="btn btn-outline-danger rounded-pill mt-3" disabled={busy} onClick={() => remove(post.id)}>Remove post</button>}
+                    {admin && editingId === post.id ? (
+                      <form onSubmit={event => update(event, post.id)} aria-label="Edit post">
+                        <fieldset disabled={busy}>
+                          <label className="form-label" htmlFor={'edit-body-' + post.id}>Text</label>
+                          <textarea className="form-control mb-3" id={'edit-body-' + post.id} name="body" defaultValue={post.body} rows={5} maxLength={10000} required />
+                          <label className="form-label" htmlFor={'edit-photo-' + post.id}>Replace photo (optional)</label>
+                          <input className="form-control mb-3" id={'edit-photo-' + post.id} name="photo" type="file" accept="image/*" />
+                          {editError && <p className="alert alert-danger" role="alert">{editError}</p>}
+                          <div className="d-flex flex-wrap gap-2">
+                            <button type="submit" className="btn btn-primary rounded-pill">{busy ? 'Saving…' : 'Save changes'}</button>
+                            <button type="button" className="btn btn-outline-secondary rounded-pill" onClick={() => { setEditingId(null); setEditError(''); }}>Cancel</button>
+                          </div>
+                        </fieldset>
+                      </form>
+                    ) : (
+                      <>
+                        <p className="mb-0" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.body}</p>
+                        {admin && (
+                          <div className="d-flex flex-wrap gap-2 mt-3">
+                            <button type="button" className="btn btn-outline-primary rounded-pill" disabled={busy || editingId !== null} onClick={() => { setEditingId(post.id); setEditError(''); setNotice(''); }}>Edit post</button>
+                            <button type="button" className="btn btn-outline-danger rounded-pill" disabled={busy || editingId !== null} onClick={() => remove(post.id)}>Remove post</button>
+                          </div>
+                        )}
+                      </>
+                    )}
                   </div>
                 </div>
               </article>
             ))}
           </div>
         )}
-        {data.hasMore && <button className="btn btn-outline-primary rounded-pill mt-4" type="button" disabled={busy} onClick={loadMore}>{busy ? 'Loading…' : 'Load more'}</button>}
+        {data.hasMore && <button className="btn btn-outline-primary rounded-pill mt-4" type="button" disabled={busy || editingId !== null} onClick={loadMore}>{busy ? 'Loading…' : 'Load more'}</button>}
       </div>
     </section>
   );

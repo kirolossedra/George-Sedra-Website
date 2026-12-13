@@ -56,7 +56,7 @@ export default async function handler(request) {
       const rows = await result.json();
       return reply({ posts: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE });
     }
-    if (!['POST', 'DELETE'].includes(method)) return reply({ error: 'Method not allowed.' }, 405);
+    if (!['POST', 'PATCH', 'DELETE'].includes(method)) return reply({ error: 'Method not allowed.' }, 405);
     if (request.headers.get('origin') !== url.origin) return reply({ error: 'Request origin not allowed.' }, 403);
     const token = readToken(request);
     if (!token || !await getAccount(token)) return reply({ error: 'Sign in as an administrator.' }, 401);
@@ -70,6 +70,8 @@ export default async function handler(request) {
       if (!deleted.length) return reply({ error: 'Post not found.' }, 404);
       return reply({ deleted: true });
     }
+    const editId = method === 'PATCH' ? url.searchParams.get('id') || '' : null;
+    if (editId !== null && !uuid.test(editId)) return reply({ error: 'Invalid post.' }, 400);
     if (Number(request.headers.get('content-length')) > MAX_REQUEST) return reply({ error: 'Photo is too large.' }, 413);
     const raw = await request.text();
     if (raw.length > MAX_REQUEST) return reply({ error: 'Post is too large.' }, 413);
@@ -77,7 +79,21 @@ export default async function handler(request) {
     try { input = JSON.parse(raw); } catch { return reply({ error: 'Invalid post.' }, 400); }
     const body = typeof input?.body === 'string' ? input.body.trim() : '';
     if (!body || body.length > MAX_BODY) return reply({ error: 'Enter the post text (up to 10,000 characters).' }, 400);
-    if (!jpeg(input?.photo)) return reply({ error: 'Choose a valid JPEG photo under 900 KB.' }, 400);
+    if (method === 'POST' || input?.photo !== undefined) {
+      if (!jpeg(input?.photo)) return reply({ error: 'Choose a valid JPEG photo under 900 KB.' }, 400);
+    }
+    if (method === 'PATCH') {
+      const changes = { body, ...(input.photo !== undefined ? { photo_base64: input.photo } : {}) };
+      const result = await db({ ...scope, id: 'eq.' + editId, select: 'id,body,created_at' }, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify(changes),
+      });
+      if (!result.ok) throw Error('Update failed');
+      const [post] = await result.json();
+      if (!post) return reply({ error: 'Post not found.' }, 404);
+      return reply({ post });
+    }
     const result = await db({ select: 'id,body,created_at' }, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
