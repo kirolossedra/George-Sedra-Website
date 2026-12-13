@@ -72,16 +72,21 @@ npm run api:dev
 
 Migration commands are intentionally not hardcoded against a production database until the Cloudflare binding exists.
 
-## Temporary database checker
+## Admin panel
 
-Public registration has been removed from the React frontend and legacy Worker.
-The new `/database-checker` page calls a read-only Netlify Function that checks
-Supabase Auth for George Sedra’s account (by registration full name, or by exact
-email when the optional server-side `ADMIN_CHECK_EMAIL` is configured).
-It returns only found/not found, never user records, and does not grant admin rights.
+The `/admin` page uses a Netlify Function at `/.netlify/functions/admin-session`
+for sign-in, session verification and sign-out. It authenticates against Supabase
+Auth, issues an HttpOnly Secure SameSite cookie, and verifies the current user
+against the administrator email allowlist on every protected request. The
+initial allowlist matches the previously registered account; set the server-only
+`ADMIN_EMAIL` variable to explicitly configure a different administrator.
 
-Set `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`) with Functions
-scope. The function uses `SUPABASE_URL`, `VITE_SUPABASE_URL`, or the known
-project URL. Never prefix the secret key with `VITE_`.
-Disable new user signups in Supabase Auth settings now that registration
-is complete; removing the website form does not disable Supabase signup itself.
+A Supabase publishable key and project URL are used (server variables
+`SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_URL`, existing Vite variables, or the
+known project defaults). No service-role or secret key is needed by the panel.
+Public signup and the temporary database-checker endpoints have been removed.
+Disable new user signup in Supabase itself if it has not yet been disabled.
+
+The panel currently manages the authenticated session and verifies the account.
+Contact inquiries, website content management and the remaining legacy D1 API
+have not been migrated.
