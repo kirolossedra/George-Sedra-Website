@@ -16,8 +16,8 @@ adminRegistrationRoutes.post('/register-admin', bodyLimit({ maxSize: 8192 }), as
   const name = requiredString(body, 'name', { max: 120 });
   const email = requiredEmail(body);
   const password = body.password;
-  if (typeof password !== 'string' || password.length < 12 || password.length > 128) {
-    throw validationError('password', 'Password must be between 12 and 128 characters.');
+  if (typeof password !== 'string' || password === '') {
+    throw validationError('password', 'Password is required.');
   }
 
   const id = crypto.randomUUID();

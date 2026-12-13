@@ -65,12 +65,11 @@ export default function RegisterAdminPage() {
                   <label htmlFor="admin-email">Email address</label>
                 </div>
                 <div className="form-floating mb-3">
-                  <input className="form-control" id="admin-password" name="password" type="password" placeholder="Password" required minLength={12} maxLength={128} autoComplete="new-password" aria-describedby="password-help" />
+                  <input className="form-control" id="admin-password" name="password" type="password" placeholder="Password" required autoComplete="new-password" />
                   <label htmlFor="admin-password">Password</label>
-                  <div id="password-help" className="form-text">At least 12 characters.</div>
                 </div>
                 <div className="form-floating mb-4">
-                  <input className="form-control" id="admin-confirm" name="confirmPassword" type="password" placeholder="Confirm password" required minLength={12} maxLength={128} autoComplete="new-password" />
+                  <input className="form-control" id="admin-confirm" name="confirmPassword" type="password" placeholder="Confirm password" required autoComplete="new-password" />
                   <label htmlFor="admin-confirm">Confirm password</label>
                 </div>
                 <div className="d-grid">
