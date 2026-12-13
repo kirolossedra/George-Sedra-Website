@@ -4,7 +4,7 @@ import SectionHead from '../components/SectionHead';
 import MediaImage from '../components/MediaImage';
 import ContactBand from '../components/ContactBand';
 import { homeContent } from '../data/pages/home';
-import { aboutContent } from '../data/pages/about';
+import { useSiteContent } from '../content/siteContent';
 import type { MediaSlotId } from '../media/types';
 
 const examples: { slot: MediaSlotId; title: string; to: string }[] = [
@@ -13,9 +13,10 @@ const examples: { slot: MediaSlotId; title: string; to: string }[] = [
 ];
 
 export default function HomePage() {
+  const content = useSiteContent();
   return (
     <>
-      <PageHeader home title={homeContent.title} intro={homeContent.intro} action={{ label: 'Discuss a project', to: '/contact' }} />
+      <PageHeader home title={content.homeTitle} intro={content.homeIntro} action={{ label: content.homeAction, to: '/contact' }} />
 
       <section className="page-section creative-primary text-white" aria-labelledby="about-title">
         <div className="container px-4 px-lg-5">
@@ -23,7 +24,7 @@ export default function HomePage() {
             <div className="col-lg-8 text-center">
               <h2 className="mt-0" id="about-title">Engineering and property expertise</h2>
               <hr className="divider divider-light" />
-              <p className="mb-4">{aboutContent.intro}</p>
+              <p className="mb-4">{content.aboutBiography}</p>
               <Link className="btn btn-light btn-xl" to="/about">About us</Link>
             </div>
           </div>

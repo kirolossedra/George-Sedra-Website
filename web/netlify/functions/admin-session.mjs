@@ -17,7 +17,7 @@ function sessionCookie(token, maxAge) {
   return COOKIE + '=' + encodeURIComponent(token) + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + maxAge;
 }
 
-function readToken(request) {
+export function readToken(request) {
   const pair = request.headers.get('cookie')?.split(';').map((part) => part.trim()).find((part) => part.startsWith(COOKIE + '='));
   try { return pair ? decodeURIComponent(pair.slice(COOKIE.length + 1)) : ''; } catch { return ''; }
 }
@@ -52,7 +52,7 @@ async function authRequest(path, options = {}) {
   });
 }
 
-async function getAccount(token) {
+export async function getAccount(token) {
   const response = await authRequest('user', { headers: { Authorization: 'Bearer ' + token } });
   if (response.status === 401 || response.status === 403) return null;
   if (!response.ok) throw Error('Auth service unavailable');

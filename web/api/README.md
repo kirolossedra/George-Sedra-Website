@@ -87,6 +87,17 @@ known project defaults). No service-role or secret key is needed by the panel.
 Public signup and the temporary database-checker endpoints have been removed.
 Disable new user signup in Supabase itself if it has not yet been disabled.
 
-The panel currently manages the authenticated session and verifies the account.
-Contact inquiries, website content management and the remaining legacy D1 API
-have not been migrated.
+## Website content editor
+
+The admin panel edits the Home hero and About page text and principles. The
+`site-content` Netlify Function validates each write with the existing admin
+session. Published content is stored as one JSON document in the private
+Supabase Storage bucket `gs-website-content` (created on first save). Public
+pages read only the whitelisted text fields through the read-only GET endpoint.
+Bundled defaults display if the content service is unavailable.
+
+The server-only `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`)
+must be available to Netlify Functions for content storage. No migration or
+new credentials are required if that key is already configured.
+
+Contact inquiries and the remaining legacy D1 API have not been migrated.

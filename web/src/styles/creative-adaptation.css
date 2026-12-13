@@ -111,3 +111,14 @@ header.masthead-inner .row { flex-direction: column; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.about-profile { background: #fff; }
+.about-profile-portrait { max-width: 22rem; }
+.about-profile-portrait .media-frame { border-radius: .75rem; }
+.about-profile-copy h1 { font-size: clamp(2.4rem, 5vw, 4.25rem); line-height: 1.1; }
+.about-profile-role { font-family: "Merriweather Sans", sans-serif; color: #626a70; }
+.about-profile-experience { color: var(--gs-accent); font-family: "Merriweather Sans", sans-serif; font-size: 1.25rem; font-weight: 700; }
+@media (max-width: 991.98px) {
+  .about-profile-copy { text-align: center; }
+  .about-profile-portrait { max-width: 14rem; }
+}
