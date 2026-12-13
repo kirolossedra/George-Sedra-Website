@@ -111,3 +111,18 @@ to atomically increment the count on homepage loads and to read the total.
 The public homepage and admin dashboard both display the total; admin refreshes
 do not count as views. No visitor identifiers are stored. Repeated visits and
 refreshes count again; the metric is page loads, not unique human visitors.
+
+## Homepage posts
+
+Apply `supabase/migrations/0002_homepage_posts.sql` once to the Supabase
+project. The `posts` Netlify Function uses the existing server-only Supabase
+secret and administrator session. Anyone can read published text and photos
+through the function; only the administrator may publish or remove them.
+The table itself is not accessible to anonymous or authenticated client roles.
+
+The website compresses uploaded images to JPEG (at most 900 KB per photo)
+before publishing. Text and compressed photo are stored atomically in one row;
+removing the post also removes its photo. Photos are delivered individually
+rather than included in the paginated text response. This intentionally keeps
+the small-business workflow simple; a high-volume photo gallery should use
+Supabase Storage instead. No new environment variables are required.

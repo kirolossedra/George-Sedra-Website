@@ -10,7 +10,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(() => window.scrollY > 0);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
-  const masthead = ['/', '/engineering', '/real-estate'].includes(pathname);
+  const masthead = ['/engineering', '/real-estate'].includes(pathname);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
