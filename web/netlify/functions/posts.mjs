@@ -32,12 +32,15 @@ function jpeg(value) {
 export default async function handler(request) {
   const url = new URL(request.url);
   const method = request.method;
+  const feed = url.searchParams.get('feed') ?? 'home';
+  if (!['home', 'real-estate'].includes(feed)) return reply({ error: 'Invalid post feed.' }, 400);
+  const scope = { feed: 'eq.' + feed };
   try {
     if (method === 'GET') {
       if (url.searchParams.has('photo')) {
         const id = url.searchParams.get('photo');
         if (!uuid.test(id)) return reply({ error: 'Invalid post.' }, 400);
-        const result = await db({ select: 'photo_base64', id: 'eq.' + id, limit: '1' });
+        const result = await db({ ...scope, select: 'photo_base64', id: 'eq.' + id, limit: '1' });
         if (!result.ok) throw Error('Read failed');
         const [post] = await result.json();
         if (!post) return reply({ error: 'Post not found.' }, 404);
@@ -48,7 +51,7 @@ export default async function handler(request) {
       // Ordered pages keep the metadata request small; photos load independently.
       const page = Number(url.searchParams.get('page') ?? 0);
       if (!Number.isSafeInteger(page) || page < 0 || page > 100000) return reply({ error: 'Invalid page.' }, 400);
-      const result = await db({ select: 'id,body,created_at', order: 'created_at.desc,id.desc', offset: String(page * PAGE_SIZE), limit: String(PAGE_SIZE + 1) });
+      const result = await db({ ...scope, select: 'id,body,created_at', order: 'created_at.desc,id.desc', offset: String(page * PAGE_SIZE), limit: String(PAGE_SIZE + 1) });
       if (!result.ok) throw Error('Read failed');
       const rows = await result.json();
       return reply({ posts: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE });
@@ -61,7 +64,7 @@ export default async function handler(request) {
     if (method === 'DELETE') {
       const id = url.searchParams.get('id') || '';
       if (!uuid.test(id)) return reply({ error: 'Invalid post.' }, 400);
-      const result = await db({ id: 'eq.' + id, select: 'id' }, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+      const result = await db({ ...scope, id: 'eq.' + id, select: 'id' }, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
       if (!result.ok) throw Error('Delete failed');
       const deleted = await result.json();
       if (!deleted.length) return reply({ error: 'Post not found.' }, 404);
@@ -78,7 +81,7 @@ export default async function handler(request) {
     const result = await db({ select: 'id,body,created_at' }, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Prefer: 'return=representation' },
-      body: JSON.stringify({ body, photo_base64: input.photo }),
+      body: JSON.stringify({ body, photo_base64: input.photo, feed }),
     });
     if (!result.ok) throw Error('Save failed');
     const [post] = await result.json();

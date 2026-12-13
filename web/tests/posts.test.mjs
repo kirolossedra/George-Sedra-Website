@@ -9,6 +9,7 @@ test('posts support public reads, admin-only publish/delete, pagination and phot
   globalThis.Netlify = { env: { get: key => vars[key] } };
   t.after(() => { globalThis.fetch = oldFetch; globalThis.Netlify = oldNetlify; });
   const id = '12345678-1234-4321-8765-123456789abc';
+  const realEstateId = '12345678-1234-4321-8765-123456789abd';
   const photo = Buffer.from([0xff,0xd8,0xff,0xe0,0,0xff,0xd9]).toString('base64');
   const rows = [];
   let auth = true;
@@ -23,18 +24,21 @@ test('posts support public reads, admin-only publish/delete, pagination and phot
     const fields = parsed.searchParams.get('select');
     if (options.method === 'POST') {
       const entry = JSON.parse(options.body);
-      rows.push({ id, created_at: '2026-01-01T12:00:00Z', ...entry });
-      return Response.json([{ id, body: entry.body, created_at: rows[0].created_at }], {status:201});
+      const entryId = entry.feed === 'home' ? id : realEstateId;
+      rows.push({ id: entryId, created_at: '2026-01-01T12:00:00Z', ...entry });
+      return Response.json([{ id: entryId, body: entry.body, created_at: rows[0].created_at }], {status:201});
     }
+    const inFeed = r => 'eq.' + r.feed === parsed.searchParams.get('feed');
+    assert.ok(['eq.home', 'eq.real-estate'].includes(parsed.searchParams.get('feed')));
     if (options.method === 'DELETE') {
-      const index = rows.findIndex(r => 'eq.' + r.id === parsed.searchParams.get('id'));
+      const index = rows.findIndex(r => inFeed(r) && 'eq.' + r.id === parsed.searchParams.get('id'));
       return Response.json(index < 0 ? [] : rows.splice(index, 1).map(r => ({id:r.id})));
     }
-    if (fields === 'photo_base64') return Response.json(rows.filter(r => 'eq.' + r.id === parsed.searchParams.get('id')).map(r => ({photo_base64:r.photo_base64})));
+    if (fields === 'photo_base64') return Response.json(rows.filter(r => inFeed(r) && 'eq.' + r.id === parsed.searchParams.get('id')).map(r => ({photo_base64:r.photo_base64})));
     assert.equal(fields, 'id,body,created_at');
     assert.equal(parsed.searchParams.get('order'), 'created_at.desc,id.desc');
     const offset = Number(parsed.searchParams.get('offset'));
-    return Response.json(rows.slice(offset, offset + Number(parsed.searchParams.get('limit'))).map(({id,body,created_at})=>({id,body,created_at})));
+    return Response.json(rows.filter(inFeed).slice(offset, offset + Number(parsed.searchParams.get('limit'))).map(({id,body,created_at})=>({id,body,created_at})));
   };
   const base = 'https://example.test/.netlify/functions/posts';
   const req = (method = 'GET', query = '', body, cookie = '__Host-gs-admin=session', origin = 'https://example.test') => handler(new Request(base + query, { method, headers: { Origin: origin, Cookie: cookie, 'Content-Type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }));
@@ -48,7 +52,17 @@ test('posts support public reads, admin-only publish/delete, pagination and phot
   assert.equal((await req('POST','',{body:'',photo})).status,400);
   assert.equal((await req('POST','',{body:'update',photo:'PHN2Zz4='})).status,400);
   assert.equal((await req('POST','',{body:'update',photo})).status,201);
+  assert.equal((await req('POST','?feed=real-estate',{body:'property',photo})).status,201);
+  assert.equal((await req('GET','?feed=invalid')).status,400);
+  assert.equal((await req('POST','?feed=real-estate',{body:'unauthorized',photo},'')).status,401);
+  assert.equal((await req('DELETE','?feed=real-estate&id='+id)).status,404);
+  assert.equal((await req('GET','?feed=real-estate&photo='+id)).status,404);
+  assert.equal((await req('GET','?photo='+realEstateId)).status,404);
+  const estate = await (await req('GET','?feed=real-estate')).json();
+  assert.equal(estate.posts.length,1);
+  assert.equal(estate.posts[0].body,'property');
   const list = await (await req()).json();
+  assert.equal(list.posts.length,1);
   assert.equal(list.posts[0].body,'update');
   assert.equal(list.posts[0].photo_base64,undefined);
   const im = await req('GET','?photo='+id);
@@ -61,4 +75,7 @@ test('posts support public reads, admin-only publish/delete, pagination and phot
   assert.equal((await req('GET','?photo='+id)).status,404);
   assert.deepEqual(await (await req()).json(), {posts:[],hasMore:false});
   assert.equal((await req('DELETE','?id='+id)).status,404);
+  assert.equal((await req('GET','?feed=real-estate&photo='+realEstateId)).status,200);
+  assert.equal((await req('DELETE','?feed=real-estate&id='+realEstateId)).status,200);
+  assert.deepEqual(await (await req('GET','?feed=real-estate')).json(), {posts:[],hasMore:false});
 });

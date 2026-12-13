@@ -126,6 +126,7 @@ export default function AdminPage() {
             </div>
             <HomepageViews admin />
             <Posts admin />
+            <Posts admin feed="real-estate" />
             <ContentEditor />
           </>
         )}

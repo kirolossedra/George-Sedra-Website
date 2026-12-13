@@ -1,13 +1,18 @@
 import { useEffect, useState, type FormEvent } from 'react';
 
 const endpoint = '/.netlify/functions/posts';
+type Feed = 'home' | 'real-estate';
 type Post = { id: string; body: string; created_at: string };
 type PostPage = { posts: Post[]; hasMore: boolean };
 const emptyPage: PostPage = { posts: [], hasMore: false };
 const dateFormatter = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeZone: 'America/Toronto' });
 
-function photoUrl(id: string) {
-  return endpoint + '?photo=' + encodeURIComponent(id);
+function feedUrl(feed: Feed) {
+  return endpoint + '?feed=' + encodeURIComponent(feed);
+}
+
+function photoUrl(feed: Feed, id: string) {
+  return feedUrl(feed) + '&photo=' + encodeURIComponent(id);
 }
 
 async function callApi(url: string, options?: RequestInit) {
@@ -17,8 +22,8 @@ async function callApi(url: string, options?: RequestInit) {
   return result;
 }
 
-async function getPage(page: number, signal?: AbortSignal): Promise<PostPage> {
-  const result = await callApi(endpoint + '?page=' + page, { signal });
+async function getPage(feed: Feed, page: number, signal?: AbortSignal): Promise<PostPage> {
+  const result = await callApi(feedUrl(feed) + '&page=' + page, { signal });
   if (!Array.isArray(result.posts) || typeof result.hasMore !== 'boolean') throw Error('Invalid posts response.');
   return result;
 }
@@ -53,7 +58,7 @@ async function preparePhoto(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export default function Posts({ admin = false }: { admin?: boolean }) {
+export default function Posts({ admin = false, feed = 'home' }: { admin?: boolean; feed?: Feed }) {
   const [data, setData] = useState<PostPage>(emptyPage);
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,14 +68,14 @@ export default function Posts({ admin = false }: { admin?: boolean }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    getPage(0, controller.signal).then(setData)
+    getPage(feed, 0, controller.signal).then(setData)
       .catch(e => { if (!controller.signal.aborted) setError(e.message || 'Could not load posts.'); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, []);
+  }, [feed]);
 
   async function refresh() {
-    setData(await getPage(0));
+    setData(await getPage(feed, 0));
     setPage(0);
   }
 
@@ -84,7 +89,7 @@ export default function Posts({ admin = false }: { admin?: boolean }) {
   async function loadMore() {
     setBusy(true); setError('');
     try {
-      const next = await getPage(page + 1);
+      const next = await getPage(feed, page + 1);
       setData(previous => ({
         posts: [...previous.posts, ...next.posts.filter(post => !previous.posts.some(p => p.id === post.id))],
         hasMore: next.hasMore,
@@ -104,7 +109,7 @@ export default function Posts({ admin = false }: { admin?: boolean }) {
     setBusy(true); setError(''); setNotice('');
     try {
       const photo = await preparePhoto(file);
-      await callApi(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photo, body }) });
+      await callApi(feedUrl(feed), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photo, body }) });
       form.reset();
       setNotice('Post published.');
       await refresh();
@@ -116,7 +121,7 @@ export default function Posts({ admin = false }: { admin?: boolean }) {
     if (!window.confirm('Remove this post and its photo permanently?')) return;
     setBusy(true); setError(''); setNotice('');
     try {
-      await callApi(endpoint + '?id=' + encodeURIComponent(id), { method: 'DELETE' });
+      await callApi(feedUrl(feed) + '&id=' + encodeURIComponent(id), { method: 'DELETE' });
       setData(previous => ({ ...previous, posts: previous.posts.filter(post => post.id !== id) }));
       setNotice('Post removed.');
       await refresh();
@@ -124,18 +129,20 @@ export default function Posts({ admin = false }: { admin?: boolean }) {
     finally { setBusy(false); }
   }
 
-  const id = admin ? 'admin-posts-title' : 'posts-title';
+  const id = admin ? 'admin-posts-title-' + feed : 'posts-title';
+  const photoId = 'post-photo-' + feed;
+  const bodyId = 'post-body-' + feed;
   return (
     <section className={admin ? 'border rounded-4 p-4 mt-4' : 'page-section'} aria-labelledby={id} id={admin ? undefined : 'posts'}>
       <div className={admin ? undefined : 'container px-4 px-lg-5'}>
-        <h2 className={admin ? 'h4 mb-4' : 'mb-4'} id={id}>{admin ? 'Manage posts' : 'Posts'}</h2>
+        <h2 className={admin ? 'h4 mb-4' : 'mb-4'} id={id}>{admin ? (feed === 'home' ? 'Manage homepage posts' : 'Manage real estate posts') : 'Posts'}</h2>
         {admin && (
           <form onSubmit={publish} className="mb-4">
             <fieldset disabled={loading || busy}>
-              <label htmlFor="post-photo" className="form-label">Photo</label>
-              <input className="form-control mb-3" id="post-photo" name="photo" type="file" accept="image/*" required />
-              <label htmlFor="post-body" className="form-label">Text</label>
-              <textarea className="form-control mb-3" id="post-body" name="body" rows={5} maxLength={10000} required />
+              <label htmlFor={photoId} className="form-label">Photo</label>
+              <input className="form-control mb-3" id={photoId} name="photo" type="file" accept="image/*" required />
+              <label htmlFor={bodyId} className="form-label">Text</label>
+              <textarea className="form-control mb-3" id={bodyId} name="body" rows={5} maxLength={10000} required />
               <button type="submit" className="btn btn-primary rounded-pill px-4">{busy ? 'Working…' : 'Publish post'}</button>
             </fieldset>
           </form>
@@ -147,7 +154,7 @@ export default function Posts({ admin = false }: { admin?: boolean }) {
             {data.posts.map(post => (
               <article key={post.id} className="col-md-6">
                 <div className="border rounded-4 overflow-hidden h-100">
-                  <img src={photoUrl(post.id)} alt="" loading="lazy" decoding="async" className="d-block w-100" style={{ aspectRatio: '4 / 3', objectFit: 'contain', background: '#f6f6f6' }} />
+                  <img src={photoUrl(feed, post.id)} alt="" loading="lazy" decoding="async" className="d-block w-100" style={{ aspectRatio: '4 / 3', objectFit: 'contain', background: '#f6f6f6' }} />
                   <div className="p-3 p-md-4">
                     <time className="text-muted small d-block mb-2" dateTime={post.created_at}>{dateFormatter.format(new Date(post.created_at))}</time>
                     <p className="mb-0" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{post.body}</p>

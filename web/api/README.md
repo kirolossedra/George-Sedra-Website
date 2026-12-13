@@ -112,10 +112,10 @@ The public homepage and admin dashboard both display the total; admin refreshes
 do not count as views. No visitor identifiers are stored. Repeated visits and
 refreshes count again; the metric is page loads, not unique human visitors.
 
-## Homepage posts
+## Homepage and real estate posts
 
 Apply `supabase/migrations/0002_homepage_posts.sql` once to the Supabase
-project. The `posts` Netlify Function uses the existing server-only Supabase
+project, followed by `supabase/migrations/0003_real_estate_post_feed.sql`. Existing posts remain in the homepage feed. The admin panel manages two independent feeds, selected by the validated `feed` query parameter (defaults to `home`). The `posts` Netlify Function uses the existing server-only Supabase
 secret and administrator session. Anyone can read published text and photos
 through the function; only the administrator may publish or remove them.
 The table itself is not accessible to anonymous or authenticated client roles.
