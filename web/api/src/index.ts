@@ -6,7 +6,6 @@ import { adminAuth } from './middleware/adminAuth';
 import { configuredCors } from './middleware/cors';
 import { requestId } from './middleware/requestId';
 import { adminRoutes } from './routes/admin';
-import { adminRegistrationRoutes } from './routes/adminRegistration';
 import { publicRoutes } from './routes/public';
 import type { AppEnv } from './types';
 
@@ -23,7 +22,6 @@ app.get('/api/health', async (c) => {
 });
 
 app.route('/api/v1', publicRoutes);
-app.route('/api/v1', adminRegistrationRoutes);
 app.use('/api/v1/admin/*', adminAuth);
 app.route('/api/v1/admin', adminRoutes);
 
