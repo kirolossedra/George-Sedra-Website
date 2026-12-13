@@ -6,6 +6,7 @@ import EngineeringPage from './pages/EngineeringPage';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
 import RealEstatePage from './pages/RealEstatePage';
+import RegisterAdminPage from './pages/RegisterAdminPage';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="real-estate" element={<RealEstatePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="contact" element={<ContactPage />} />
+        <Route path="register-admin" element={<RegisterAdminPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

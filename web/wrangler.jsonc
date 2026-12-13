@@ -6,12 +6,14 @@
   "minify": true,
   "vars": {
     "APP_ENV": "development",
+    "ADMIN_REGISTRATION_ENABLED": "true",
     "CORS_ORIGINS": "http://localhost:5173"
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "george-sedra",
+      "migrations_dir": "api/migrations",
       "database_id": "00000000-0000-0000-0000-000000000000"
     }
   ]

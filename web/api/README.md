@@ -71,3 +71,24 @@ npm run api:dev
 ```
 
 Migration commands are intentionally not hardcoded against a production database until the Cloudflare binding exists.
+
+## Temporary public admin registration
+
+The frontend route `/register-admin` posts to `POST /api/v1/register-admin`.
+The request accepts `name`, `email`, and `password`. Migration
+`0002_admin_accounts.sql` creates the account table. Passwords are stored as
+salted PBKDF2-SHA256 hashes, not plaintext. This route is publicly accessible
+while `ADMIN_REGISTRATION_ENABLED=true`; it grants no bearer token or session.
+The existing protected admin API still uses `ADMIN_API_TOKEN`. Account login
+is not implemented as part of this registration feature.
+
+To run locally, apply the migrations with `npm run api:migrate:local`, start
+`npm run api:dev` and `npm run dev` in separate terminals, and navigate to
+`/register-admin`. Vite proxies `/api` to the local Worker.
+
+To use the production database, link the actual D1 database, apply migrations to
+it, deploy the Worker, allow the frontend origin in `CORS_ORIGINS`, and set
+`VITE_API_BASE_URL` to the Worker origin in the frontend build environment.
+After registration, set `ADMIN_REGISTRATION_ENABLED=false` and redeploy the
+Worker as well as removing the public frontend link/page. Removing the page
+alone does not disable the API.

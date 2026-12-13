@@ -92,7 +92,7 @@ adminRoutes.get('/applications/:id/resume', async (c) => {
   const bytes = resumeBase64ToBytes(resume.base64_data);
   const safeName = resume.file_name.replace(/["\\]/g, '_');
 
-  return new Response(bytes, {
+  return new Response(new Uint8Array(bytes).buffer, {
     headers: {
       'content-type': resume.content_type,
       'content-disposition': `attachment; filename="${safeName}"`,

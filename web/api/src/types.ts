@@ -1,6 +1,7 @@
 export type AppBindings = {
   DB: D1Database;
   ADMIN_API_TOKEN: string;
+  ADMIN_REGISTRATION_ENABLED?: string;
   CORS_ORIGINS?: string;
   APP_ENV?: 'development' | 'preview' | 'production';
 };
