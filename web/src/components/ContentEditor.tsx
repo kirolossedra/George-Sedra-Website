@@ -11,11 +11,11 @@ const sections: { title: string; fields: { key: keyof SiteContent; label: string
     { key: 'aboutExperience', label: 'Experience' }, { key: 'aboutIntro', label: 'Introduction', long: true },
     { key: 'aboutBiography', label: 'Biography', long: true },
   ] },
-  { title: 'About — How we work', fields: [
+  { title: 'About — Areas of expertise', fields: [
     { key: 'principlesHeading', label: 'Section heading' },
-    { key: 'principleOneTitle', label: 'First principle' }, { key: 'principleOneDescription', label: 'First description', long: true },
-    { key: 'principleTwoTitle', label: 'Second principle' }, { key: 'principleTwoDescription', label: 'Second description', long: true },
-    { key: 'principleThreeTitle', label: 'Third principle' }, { key: 'principleThreeDescription', label: 'Third description', long: true },
+    { key: 'principleOneTitle', label: 'First topic' }, { key: 'principleOneDescription', label: 'First description', long: true },
+    { key: 'principleTwoTitle', label: 'Second topic' }, { key: 'principleTwoDescription', label: 'Second description', long: true },
+    { key: 'principleThreeTitle', label: 'Third topic' }, { key: 'principleThreeDescription', label: 'Third description', long: true },
   ] },
 ];
 
