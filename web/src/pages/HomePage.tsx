@@ -86,21 +86,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="page-section" aria-labelledby="process-title">
-        <div className="container px-4 px-lg-5">
-          <SectionHead title="How we work" id="process-title" />
-          <div className="row gx-4 gx-lg-5 gy-4 justify-content-center">
-            {homeContent.process.map(step => (
-              <article className="col-md-4 text-center" key={step.title}>
-                <i className={`bi ${step.icon} fs-1 creative-icon`} aria-hidden="true" />
-                <h3 className="h5 mt-3 mb-2">{step.title}</h3>
-                <p className="text-muted mb-0">{step.description}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="page-section bg-light" id="location" aria-labelledby="location-title">
         <div className="container px-4 px-lg-5">
           <div className="row gx-4 gx-lg-5 gy-4 align-items-center">
