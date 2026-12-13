@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 
 const endpoint = '/.netlify/functions/posts';
-type Feed = 'home' | 'real-estate';
+type Feed = 'home' | 'real-estate' | 'engineering';
+const adminTitles: Record<Feed, string> = { home: 'Manage homepage posts', 'real-estate': 'Manage real estate posts', engineering: 'Manage engineering posts' };
 type Post = { id: string; body: string; created_at: string };
 type PostPage = { posts: Post[]; hasMore: boolean };
 const emptyPage: PostPage = { posts: [], hasMore: false };
@@ -135,7 +136,7 @@ export default function Posts({ admin = false, feed = 'home' }: { admin?: boolea
   return (
     <section className={admin ? 'border rounded-4 p-4 mt-4' : 'page-section'} aria-labelledby={id} id={admin ? undefined : 'posts'}>
       <div className={admin ? undefined : 'container px-4 px-lg-5'}>
-        <h2 className={admin ? 'h4 mb-4' : 'mb-4'} id={id}>{admin ? (feed === 'home' ? 'Manage homepage posts' : 'Manage real estate posts') : 'Posts'}</h2>
+        <h2 className={admin ? 'h4 mb-4' : 'mb-4'} id={id}>{admin ? adminTitles[feed] : 'Posts'}</h2>
         {admin && (
           <form onSubmit={publish} className="mb-4">
             <fieldset disabled={loading || busy}>

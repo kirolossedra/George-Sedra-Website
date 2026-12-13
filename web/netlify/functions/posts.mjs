@@ -33,7 +33,7 @@ export default async function handler(request) {
   const url = new URL(request.url);
   const method = request.method;
   const feed = url.searchParams.get('feed') ?? 'home';
-  if (!['home', 'real-estate'].includes(feed)) return reply({ error: 'Invalid post feed.' }, 400);
+  if (!['home', 'real-estate', 'engineering'].includes(feed)) return reply({ error: 'Invalid post feed.' }, 400);
   const scope = { feed: 'eq.' + feed };
   try {
     if (method === 'GET') {

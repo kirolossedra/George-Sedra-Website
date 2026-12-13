@@ -127,6 +127,7 @@ export default function AdminPage() {
             <HomepageViews admin />
             <Posts admin />
             <Posts admin feed="real-estate" />
+            <Posts admin feed="engineering" />
             <ContentEditor />
           </>
         )}
