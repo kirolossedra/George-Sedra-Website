@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { companyNavigation, serviceNavigation, site } from '../data/site';
+import { primaryNavigation, site } from '../data/site';
 
 export default function Footer() {
   return (
@@ -7,7 +7,7 @@ export default function Footer() {
       <div className="container px-4 px-lg-5 text-center">
         <Link className="creative-footer-brand" to="/">{site.name}</Link>
         <nav className="creative-footer-links" aria-label="Footer">
-          {[...serviceNavigation, ...companyNavigation].map(item => (
+          {primaryNavigation.map(item => (
             <Link to={item.to} key={item.to}>{item.label}</Link>
           ))}
         </nav>

@@ -35,15 +35,6 @@ export const mediaLibrary: MediaLibrary = {
     crop: { x: 150, y: 30, width: 600, height: 400 },
     caption: 'Drawing package detail',
   },
-  'environmental.siteLocation': {
-    src: '/assets/site-map-east.jpg',
-    alt: 'Street map marking a site location near King Street East and Eby Street South',
-    width: 905,
-    height: 795,
-    crop: { x: 24, y: 0, width: 848, height: 590 },
-    caption: 'Site location and surrounding uses',
-    credit: 'Map data © 2025 Google',
-  },
   'realEstate.property': {
     src: '/assets/project-site.jpg',
     alt: 'Three-storey brick and glass commercial building with street-level shops',

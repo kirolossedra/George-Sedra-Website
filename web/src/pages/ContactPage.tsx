@@ -1,82 +1,77 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { SelectField, TextAreaField, TextField } from '../components/Field';
-import PageHeader from '../components/PageHeader';
-import PrototypeNotice from '../components/PrototypeNotice';
 import { contactContent } from '../data/pages/contact';
-import { site } from '../data/site';
 
+// Uses the original Creative contact form structure with Bootstrap floating labels.
+// Submission remains a local preview until verified company contact details and API integration are available.
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const confirmationRef = useRef<HTMLHeadingElement>(null);
-  const { header } = contactContent;
 
   useEffect(() => {
     if (submitted) confirmationRef.current?.focus();
   }, [submitted]);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(true);
-  };
+  }
 
   return (
-    <>
-      <PageHeader label={header.label} title={header.title} intro={header.intro} />
-
-      <div className="container">
-        <PrototypeNotice>{contactContent.notice}</PrototypeNotice>
-      </div>
-
-      <section className="section section--tight" aria-label="Contact details and enquiry form">
-        <div className="container contact">
-          <dl className="contact__details">
-            <div>
-              <dt className="t-label">Email</dt>
-              <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
-            </div>
-            <div>
-              <dt className="t-label">Phone</dt>
-              <dd><a href={site.phoneHref}>{site.phoneDisplay}</a></dd>
-            </div>
-            <div>
-              <dt className="t-label">Service area</dt>
-              <dd>{site.location}</dd>
-            </div>
-          </dl>
-
-          <div className="contact__form">
+    <section className="page-section" id="contact" aria-labelledby="contact-title">
+      <div className="container px-4 px-lg-5">
+        <div className="row gx-4 gx-lg-5 justify-content-center">
+          <div className="col-lg-8 col-xl-6 text-center">
+            <h1 className="mt-0" id="contact-title">Let's get in touch</h1>
+            <hr className="divider" />
+            <p className="text-muted mb-5">{contactContent.intro}</p>
+          </div>
+        </div>
+        <div className="row gx-4 gx-lg-5 justify-content-center">
+          <div className="col-lg-6">
+            <div className="alert alert-secondary small mb-4" role="note">{contactContent.notice}</div>
             {submitted ? (
-              <div className="confirmation" role="status">
-                <h2 className="t-h2" ref={confirmationRef} tabIndex={-1}>Contact flow complete</h2>
-                <p>No message was sent. This confirms the frontend interaction only.</p>
-                <button className="button button--secondary" type="button" onClick={() => setSubmitted(false)}>Send another test</button>
+              <div className="text-center py-5" role="status">
+                <h2 className="h4" ref={confirmationRef} tabIndex={-1}>Contact preview complete</h2>
+                <p className="text-muted mb-4">No message was sent or stored.</p>
+                <button className="btn btn-outline-primary btn-xl" type="button" onClick={() => setSubmitted(false)}>Try again</button>
               </div>
             ) : (
-              <form className="form" onSubmit={submit} aria-labelledby="enquiry-title">
-                <fieldset className="form-section">
-                  <legend className="form-section__legend" id="enquiry-title">Project enquiry</legend>
-                  <div className="form-row form-row--two">
-                    <TextField label="Name" required name="name" autoComplete="name" />
-                    <TextField label="Email" required type="email" name="email" autoComplete="email" />
-                  </div>
-                  <div className="form-row form-row--two">
-                    <TextField label="Phone" type="tel" name="phone" autoComplete="tel" />
-                    <SelectField label="Service" required name="service" defaultValue="">
-                      <option value="" disabled>Select a service</option>
-                      {contactContent.serviceOptions.map((option) => <option key={option}>{option}</option>)}
-                    </SelectField>
-                  </div>
-                  <TextField label="Project address or general location" name="location" autoComplete="street-address" />
-                  <TextAreaField label="What are you trying to accomplish?" required name="message" rows={6} />
-                </fieldset>
-                <div className="form__actions">
-                  <button className="button" type="submit">Complete contact prototype</button>
+              <form onSubmit={submit} aria-label="Project enquiry preview">
+                <div className="form-floating mb-3">
+                  <input className="form-control" id="name" name="name" type="text" placeholder="Full name" required autoComplete="name" />
+                  <label htmlFor="name">Full name</label>
+                </div>
+                <div className="form-floating mb-3">
+                  <input className="form-control" id="email" name="email" type="email" placeholder="name@example.com" required autoComplete="email" />
+                  <label htmlFor="email">Email address</label>
+                </div>
+                <div className="form-floating mb-3">
+                  <input className="form-control" id="phone" name="phone" type="tel" placeholder="Phone number" autoComplete="tel" />
+                  <label htmlFor="phone">Phone number (optional)</label>
+                </div>
+                <div className="form-floating mb-3">
+                  <select className="form-select" id="service" name="service" defaultValue="" required>
+                    <option value="" disabled>Select a service</option>
+                    {contactContent.serviceOptions.map(option => <option key={option}>{option}</option>)}
+                  </select>
+                  <label htmlFor="service">Service</label>
+                </div>
+                <div className="form-floating mb-3">
+                  <input className="form-control" id="location" name="location" type="text" placeholder="Project location" />
+                  <label htmlFor="location">Project location (optional)</label>
+                </div>
+                <div className="form-floating mb-4">
+                  <textarea className="form-control creative-message" id="message" name="message" placeholder="Project details" required />
+                  <label htmlFor="message">Project details</label>
+                </div>
+                <div className="d-grid">
+                  <button className="btn btn-primary btn-xl" type="submit">Preview enquiry</button>
                 </div>
               </form>
             )}
           </div>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

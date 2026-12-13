@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import Arrow from '../components/Arrow';
-import PageHeader from '../components/PageHeader';
 
 export default function NotFoundPage() {
   return (
-    <PageHeader label="404" title="Page not found." intro="The page you requested does not exist.">
-      <div className="button-row page-header__actions">
-        <Link className="button" to="/">Return home<Arrow /></Link>
+    <section className="page-section text-center" aria-labelledby="not-found-title">
+      <div className="container px-4 px-lg-5">
+        <h1 id="not-found-title">Page not found</h1>
+        <hr className="divider" />
+        <p className="text-muted mb-4">This page is no longer available or does not exist.</p>
+        <Link className="btn btn-primary btn-xl" to="/">Return home</Link>
       </div>
-    </PageHeader>
+    </section>
   );
 }

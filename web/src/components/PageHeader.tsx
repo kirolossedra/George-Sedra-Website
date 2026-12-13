@@ -1,28 +1,30 @@
-import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 type PageHeaderProps = {
-  label: string;
   title: string;
-  intro?: string;
-  aside?: ReactNode;
-  children?: ReactNode;
+  intro: string;
+  image?: 'street' | 'drawing';
+  home?: boolean;
+  action?: { label: string; to: string };
 };
 
-export default function PageHeader({ label, title, intro, aside, children }: PageHeaderProps) {
+// Adapted directly from the upstream Creative masthead HTML.
+export default function PageHeader({ title, intro, image = 'street', home = false, action }: PageHeaderProps) {
   return (
-    <header className="creative-page-header">
-      <div className="container px-4 px-lg-5">
-        <div className="row gx-4 gx-lg-5 gy-4 justify-content-center align-items-center">
-          <div className={aside ? 'col-lg-7' : 'col-lg-9 text-center'}>
-            <p className="creative-page-label mb-3">{label}</p>
-            <h1 className="creative-page-title">{title}</h1>
-            <hr className={aside ? 'divider ms-0' : 'divider'} />
-            {intro && <p className={aside ? 'creative-page-intro' : 'creative-page-intro mx-auto'}>{intro}</p>}
-            {children}
+    <header className={`masthead ${home ? 'masthead-home' : 'masthead-inner'} masthead-${image}`} aria-labelledby="page-title">
+      <div className="container px-4 px-lg-5 h-100">
+        <div className="row gx-4 gx-lg-5 h-100 align-items-center justify-content-center text-center">
+          <div className={`col-lg-9 ${home ? 'align-self-end' : ''}`}>
+            <h1 className="text-white fw-bold" id="page-title">{title}</h1>
+            <hr className="divider" />
           </div>
-          {aside && <div className="col-lg-5">{aside}</div>}
+          <div className={`col-lg-8 ${home ? 'align-self-baseline' : ''}`}>
+            <p className={`text-white-75 ${action ? 'mb-5' : 'mb-0'}`}>{intro}</p>
+            {action && <Link className="btn btn-primary btn-xl" to={action.to}>{action.label}</Link>}
+          </div>
         </div>
       </div>
+      {image === 'street' && <small className="masthead-credit">Street View imagery © 2025 Google</small>}
     </header>
   );
 }

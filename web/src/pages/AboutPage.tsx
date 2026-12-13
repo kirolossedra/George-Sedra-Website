@@ -1,43 +1,50 @@
-import MediaImage from '../components/MediaImage';
-import PageHeader from '../components/PageHeader';
 import SectionHead from '../components/SectionHead';
+import MediaImage from '../components/MediaImage';
+import ContactBand from '../components/ContactBand';
 import { aboutContent } from '../data/pages/about';
 
 export default function AboutPage() {
-  const { header, principles, leadership } = aboutContent;
-
+  const { title, intro, principles, leadership } = aboutContent;
   return (
     <>
-      <PageHeader label={header.label} title={header.title} intro={header.intro} />
-
-      <section className="section section--ruled" aria-labelledby="principles-title">
-        <div className="container">
-          <SectionHead label={principles.label} title={principles.title} id="principles-title" />
-          <ol className="principles" role="list">
-            {principles.items.map((item, index) => (
-              <li className="principle" key={item.title}>
-                <span className="t-index principle__number">{String(index + 1).padStart(2, '0')}</span>
-                <h3 className="t-h2 principle__title">{item.title}</h3>
-                <p className="principle__body">{item.description}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="section section--tinted" aria-labelledby="leadership-title">
-        <div className="container leader">
-          <MediaImage slot="about.portrait" className="leader__portrait" />
-          <div className="leader__text">
-            <p className="t-label">{leadership.label}</p>
-            <h2 className="t-h1" id="leadership-title">{leadership.name}</h2>
-            <p className="leader__role">{leadership.role}</p>
-            <div className="prose">
-              {leadership.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+      <section className="page-section creative-primary text-white" aria-labelledby="about-title">
+        <div className="container px-4 px-lg-5">
+          <div className="row gx-4 gx-lg-5 justify-content-center text-center">
+            <div className="col-lg-8">
+              <h1 className="fw-bold" id="about-title">{title}</h1>
+              <hr className="divider divider-light" />
+              <p className="mb-0">{intro}</p>
             </div>
           </div>
         </div>
       </section>
+      <section className="page-section" aria-labelledby="leadership-title">
+        <div className="container px-4 px-lg-5">
+          <div className="row gx-4 gx-lg-5 gy-4 align-items-center justify-content-center">
+            <div className="col-sm-6 col-lg-3"><MediaImage slot="about.portrait" className="creative-portrait" /></div>
+            <div className="col-lg-6 text-center">
+              <h2 id="leadership-title">{leadership.name}</h2>
+              <hr className="divider" />
+              <p className="text-muted mb-0">{leadership.role}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="page-section bg-light" aria-labelledby="principles-title">
+        <div className="container px-4 px-lg-5">
+          <SectionHead title="How we work" id="principles-title" />
+          <div className="row gx-4 gx-lg-5 gy-4 justify-content-center">
+            {principles.map(principle => (
+              <article className="col-md-4 text-center" key={principle.title}>
+                <i className={`bi ${principle.icon} fs-1 creative-icon`} aria-hidden="true" />
+                <h3 className="h4 mb-2 mt-3">{principle.title}</h3>
+                <p className="text-muted mb-0">{principle.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <ContactBand />
     </>
   );
 }

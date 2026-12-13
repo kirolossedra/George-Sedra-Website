@@ -21,16 +21,12 @@ Hono API on Cloudflare Workers (implemented, not yet authorized/deployed)
 
 ## Frontend scope
 
-- Responsive company website for Engineering, Environmental, and Real Estate services
-- Engineering page covering municipal applications, structural/drawings, P.Eng. review/stamping, mechanical, electrical, and HVAC coordination
-- Environmental Phase I / Phase II service page
+- Start Bootstrap Creative-based company website for Engineering and Real Estate services
+- Engineering page covering municipal applications, structural drawings, P.Eng. coordination, mechanical, electrical, and HVAC
 - Real Estate service page
-- Careers page with department filters
-- Job detail routes
-- Application and contact interfaces
-- About page
+- About page and contact preview
 
-The frontend still uses local prototype data and local-only form behavior until the API-linking phase.
+The public Environmental and Careers pages, navigation entries, and local prototype job data have been removed. Requests to the former routes now show the 404 page. The backend implementation remains independent and unchanged. The contact preview is local-only until API linking and verified contact details are available.
 
 ## Backend scope
 
@@ -117,6 +113,6 @@ Several current images are Google Maps and Street View screen captures. Their cr
 
 ## Frontend design
 
-The public website uses [Creative v7.0.7 by Start Bootstrap](https://github.com/StartBootstrap/startbootstrap-creative) as its design base (upstream commit `b1762d8c690a2379c078c776dc0830bdd81c6f55`). The upstream CSS, including Bootstrap 5.2.3, is vendored at `src/styles/vendor/creative.css`; the masthead image path is adapted to the existing company imagery. Site-specific styling is in `src/styles/creative-adaptation.css`. React controls navigation and forms without third-party form or analytics scripts. The template's MIT license is included under `public/licenses/start-bootstrap-creative.txt`.
+The public website uses [Creative v7.0.7 by Start Bootstrap](https://github.com/StartBootstrap/startbootstrap-creative) as its design base (upstream commit `b1762d8c690a2379c078c776dc0830bdd81c6f55`). The upstream CSS, including Bootstrap 5.2.3, is vendored at `src/styles/vendor/creative.css`; the masthead image path is adapted to the existing company imagery. Site-specific styling is in `src/styles/creative-adaptation.css`. All legacy frontend stylesheets are removed; every public page uses the upstream Creative/Bootstrap layout and components. React controls navigation and forms without third-party form or analytics scripts. The template's MIT license is included under `public/licenses/start-bootstrap-creative.txt`.
 
 The homepage's masthead uses a crop of the existing Street View image, retaining its source credit. Other imagery and credits use the existing media library. The red-orange accent is adjusted for readable contrast. No new project, vacancy, professional credential, or contact detail is asserted by the theme.

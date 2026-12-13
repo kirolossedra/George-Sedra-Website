@@ -34,7 +34,6 @@ export type MediaSlotId =
   | 'home.hero'
   | 'home.drawing'
   | 'engineering.drawing'
-  | 'environmental.siteLocation'
   | 'realEstate.property'
   | 'realEstate.context'
   | 'about.portrait';

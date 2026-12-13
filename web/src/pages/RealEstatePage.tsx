@@ -1,51 +1,55 @@
 import { Link } from 'react-router-dom';
-import Arrow from '../components/Arrow';
-import MediaImage from '../components/MediaImage';
 import PageHeader from '../components/PageHeader';
 import SectionHead from '../components/SectionHead';
+import MediaImage from '../components/MediaImage';
+import ContactBand from '../components/ContactBand';
 import { realEstateContent } from '../data/pages/realEstate';
 
 export default function RealEstatePage() {
-  const { header, services, connected } = realEstateContent;
-
+  const { title, intro, objective, services } = realEstateContent;
   return (
     <>
-      <PageHeader
-        label={header.label}
-        title={header.title}
-        intro={header.intro}
-        aside={<MediaImage slot="realEstate.property" priority />}
-      />
-
-      <section className="section section--ruled" aria-labelledby="re-services-title">
-        <div className="container">
-          <SectionHead label={services.label} title={services.title} id="re-services-title" />
-          <ul className="re-services" role="list">
-            {services.items.map((item, index) => (
-              <li className="re-services__item" key={item.title}>
-                <span className="t-index">{String(index + 1).padStart(2, '0')}</span>
-                <h3 className="t-h3">{item.title}</h3>
-                <p>{item.description}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section section--tinted" aria-labelledby="connected-title">
-        <div className="container re-connected">
-          <MediaImage slot="realEstate.context" className="re-connected__media" />
-          <div className="re-connected__text">
-            <p className="t-label">{connected.label}</p>
-            <h2 className="t-h2" id="connected-title">{connected.title}</h2>
-            <p>{connected.body}</p>
-            <ul className="ruled-list ruled-list--plain re-connected__points" role="list">
-              {connected.points.map((point) => <li key={point}><strong>{point}</strong></li>)}
-            </ul>
-            <Link className="button" to={connected.action.to}>{connected.action.label}<Arrow /></Link>
+      <PageHeader title={title} intro={intro} action={{ label: 'Discuss a property', to: '/contact' }} />
+      <section className="page-section creative-primary text-white" aria-labelledby="property-title">
+        <div className="container px-4 px-lg-5">
+          <div className="row gx-4 gx-lg-5 justify-content-center text-center">
+            <div className="col-lg-8">
+              <h2 id="property-title">Make informed property decisions</h2>
+              <hr className="divider divider-light" />
+              <p className="mb-4">{objective}</p>
+              <a className="btn btn-light btn-xl" href="#property-services">Our services</a>
+            </div>
           </div>
         </div>
       </section>
+      <section className="page-section" id="property-services" aria-labelledby="property-services-title">
+        <div className="container px-4 px-lg-5">
+          <SectionHead title="Real estate services" id="property-services-title" />
+          <div className="row gx-4 gx-lg-5 gy-5 justify-content-center">
+            {services.map(service => (
+              <article className="col-sm-6 col-lg-3 text-center" key={service.title}>
+                <div className="mb-2"><i className={`bi ${service.icon} fs-1 creative-icon`} aria-hidden="true" /></div>
+                <h3 className="h4 mb-2">{service.title}</h3>
+                <p className="text-muted mb-0">{service.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="page-section bg-light" aria-labelledby="property-context-title">
+        <div className="container px-4 px-lg-5">
+          <div className="row gx-4 gx-lg-5 gy-4 align-items-center">
+            <div className="col-lg-6"><MediaImage slot="realEstate.context" /></div>
+            <div className="col-lg-6 text-center">
+              <h2 id="property-context-title">Engineering and real estate</h2>
+              <hr className="divider" />
+              <p className="text-muted mb-4">When a property calls for technical review, we coordinate the relevant engineering services while maintaining separate professional responsibilities.</p>
+              <Link className="btn btn-primary btn-xl" to="/engineering">Engineering services</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+      <ContactBand title="Let's discuss your property" />
     </>
   );
 }

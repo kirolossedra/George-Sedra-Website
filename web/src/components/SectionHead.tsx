@@ -1,19 +1,11 @@
 import type { ReactNode } from 'react';
 
-type SectionHeadProps = {
-  label: string;
-  title: string;
-  id?: string;
-  split?: boolean;
-  children?: ReactNode;
-};
-
-export default function SectionHead({ title, id, children }: SectionHeadProps) {
+export default function SectionHead({ title, id, children }: { title: string; id: string; children?: ReactNode }) {
   return (
-    <div className="creative-section-head text-center">
-      <h2 id={id}>{title}</h2>
+    <div className="text-center mb-5">
+      <h2 className="mt-0" id={id}>{title}</h2>
       <hr className="divider" />
-      {children && <div className="creative-measure mx-auto text-muted">{children}</div>}
+      {children && <div className="text-muted creative-measure mx-auto">{children}</div>}
     </div>
   );
 }

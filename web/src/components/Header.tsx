@@ -10,7 +10,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(() => window.scrollY > 0);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
-  const home = pathname === '/';
+  const masthead = ['/', '/engineering', '/real-estate'].includes(pathname);
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function Header() {
   }, [open]);
 
   return (
-    <nav id="mainNav" className={`navbar navbar-expand-lg navbar-light fixed-top py-3${!home || scrolled || open ? ' navbar-shrink' : ''}`} aria-label="Primary">
+    <nav id="mainNav" className={`navbar navbar-expand-lg navbar-light fixed-top py-3${!masthead || scrolled || open ? ' navbar-shrink' : ''}`} aria-label="Primary">
       <div className="container px-4 px-lg-5">
         <Link className="navbar-brand" to="/">{site.name}</Link>
         <button ref={toggleRef} className="navbar-toggler" type="button" aria-controls="navbarResponsive" aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen(value => !value)}>
@@ -47,7 +47,7 @@ export default function Header() {
         </button>
         <div id="navbarResponsive" className={`collapse navbar-collapse${open ? ' show' : ''}`}>
           <ul className="navbar-nav ms-auto my-2 my-lg-0">
-            {[...primaryNavigation, { label: 'Contact', to: '/contact' }].map(item => (
+            {primaryNavigation.map(item => (
               <li className="nav-item" key={item.to}><NavLink className="nav-link" to={item.to} onClick={() => setOpen(false)}>{item.label}</NavLink></li>
             ))}
           </ul>
