@@ -19,22 +19,27 @@ export default function RegisterAdminPage() {
     setPending(true);
     setError('');
     try {
-      const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
-      const response = await fetch(base + '/api/v1/register-admin', {
+      const base = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
+      const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      if (!base || !key) {
+        setError('Supabase environment variables are missing from the frontend build.');
+        return;
+      }
+      const response = await fetch(base + '/auth/v1/signup', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: fields.get('name'), email: fields.get('email'), password }),
+        headers: { 'Content-Type': 'application/json', apikey: key },
+        body: JSON.stringify({ email: fields.get('email'), password, data: { full_name: fields.get('name') } }),
       });
       const result = await response.json();
       if (!response.ok) {
-        setError(result.error?.issues?.[0]?.message || result.error?.message || 'Registration failed.');
+        setError(result.msg || result.message || result.error_description || 'Registration failed.');
         return;
       }
-      if (response.status !== 201 || !result.data?.id) throw new Error('Unexpected response');
+      if (!(result.user?.id || result.id)) throw new Error('Unexpected response');
       form.reset();
       setCreated(true);
     } catch {
-      setError('Could not connect to the registration API. Please try again.');
+      setError('Could not connect to Supabase. Please try again.');
     } finally {
       setPending(false);
     }
@@ -49,8 +54,8 @@ export default function RegisterAdminPage() {
             <hr className="divider mb-5" />
             {created ? (
               <div className="text-center" role="status">
-                <h2 className="h4">Admin account created</h2>
-                <p>The account has been saved to the database.</p>
+                <h2 className="h4">Registration submitted</h2>
+                <p>Check your email if confirmation is required. Administrator access must be assigned separately.</p>
                 <Link className="btn btn-primary btn-xl" to="/">Back to home</Link>
               </div>
             ) : (
