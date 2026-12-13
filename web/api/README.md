@@ -101,3 +101,13 @@ must be available to Netlify Functions for content storage. No migration or
 new credentials are required if that key is already configured.
 
 Contact inquiries and the remaining legacy D1 API have not been migrated.
+
+## Homepage views
+
+Apply `supabase/migrations/0001_homepage_views.sql` once using the Supabase SQL
+Editor. The migration is idempotent and preserves existing counts. The
+`homepage-views` Netlify Function uses the existing server-only Supabase secret
+to atomically increment the count on homepage loads and to read the total.
+The public homepage and admin dashboard both display the total; admin refreshes
+do not count as views. No visitor identifiers are stored. Repeated visits and
+refreshes count again; the metric is page loads, not unique human visitors.

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import ContentEditor from '../components/ContentEditor';
+import HomepageViews from '../components/HomepageViews';
 
 type Account = { name: string; email: string; id: string; createdAt: string | null; lastSignIn: string | null; confirmedAt: string };
 const endpoint = '/.netlify/functions/admin-session';
@@ -122,6 +123,7 @@ export default function AdminPage() {
                 </section>
               </div>
             </div>
+            <HomepageViews admin />
             <ContentEditor />
           </>
         )}

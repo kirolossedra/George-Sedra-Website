@@ -3,6 +3,7 @@ import PageHeader from '../components/PageHeader';
 import SectionHead from '../components/SectionHead';
 import MediaImage from '../components/MediaImage';
 import ContactBand from '../components/ContactBand';
+import HomepageViews from '../components/HomepageViews';
 import { homeContent } from '../data/pages/home';
 import { useSiteContent } from '../content/siteContent';
 import type { MediaSlotId } from '../media/types';
@@ -78,6 +79,7 @@ export default function HomePage() {
       </section>
 
       <ContactBand />
+      <HomepageViews />
     </>
   );
 }
