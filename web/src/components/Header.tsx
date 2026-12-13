@@ -1,87 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { primaryNavigation, site } from '../data/site';
-import Arrow from './Arrow';
-import Logo from './Logo';
 
-const DESKTOP_QUERY = '(min-width: 68rem)';
+const DESKTOP_QUERY = '(min-width: 992px)';
 
+// React implementation of the Creative template's responsive, scroll-shrinking navigation.
 export default function Header() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 0);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
+  const home = pathname === '/';
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 0);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('is-menu-open', open);
     if (!open) return;
-
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    const onViewportChange = () => { if (desktop.matches) setOpen(false); };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false);
         toggleRef.current?.focus();
       }
     };
-    const desktop = window.matchMedia(DESKTOP_QUERY);
-    const onViewportChange = () => {
-      if (desktop.matches) setOpen(false);
-    };
-
     document.addEventListener('keydown', onKeyDown);
     desktop.addEventListener('change', onViewportChange);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       desktop.removeEventListener('change', onViewportChange);
-      document.documentElement.classList.remove('is-menu-open');
     };
   }, [open]);
 
   return (
-    <header className="site-header">
-      <div className="container site-header__bar">
-        <Logo />
-
-        <nav className="primary-nav" aria-label="Primary">
-          <ul className="primary-nav__list">
-            {primaryNavigation.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} className="primary-nav__link">{item.label}</NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <Link to={site.contactCta.to} className="button button--compact site-header__cta">{site.contactCta.label}</Link>
-
-        <button
-          ref={toggleRef}
-          type="button"
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span>{open ? 'Close' : 'Menu'}</span>
-          <span className="menu-toggle__glyph" aria-hidden="true" />
+    <nav id="mainNav" className={`navbar navbar-expand-lg navbar-light fixed-top py-3${!home || scrolled || open ? ' navbar-shrink' : ''}`} aria-label="Primary">
+      <div className="container px-4 px-lg-5">
+        <Link className="navbar-brand" to="/">{site.name}</Link>
+        <button ref={toggleRef} className="navbar-toggler" type="button" aria-controls="navbarResponsive" aria-expanded={open} aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen(value => !value)}>
+          <span className="navbar-toggler-icon" />
         </button>
-      </div>
-
-      <div id="mobile-menu" className="mobile-menu" hidden={!open}>
-        <nav className="container mobile-menu__inner" aria-label="Mobile">
-          <ul className="mobile-menu__list">
-            {[...primaryNavigation, { label: 'Contact', to: '/contact' }].map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} className="mobile-menu__link">
-                  {item.label}
-                  <Arrow />
-                </NavLink>
-              </li>
+        <div id="navbarResponsive" className={`collapse navbar-collapse${open ? ' show' : ''}`}>
+          <ul className="navbar-nav ms-auto my-2 my-lg-0">
+            {[...primaryNavigation, { label: 'Contact', to: '/contact' }].map(item => (
+              <li className="nav-item" key={item.to}><NavLink className="nav-link" to={item.to} onClick={() => setOpen(false)}>{item.label}</NavLink></li>
             ))}
           </ul>
-          <p className="mobile-menu__foot">{site.summary}</p>
-        </nav>
+        </div>
       </div>
-    </header>
+    </nav>
   );
 }

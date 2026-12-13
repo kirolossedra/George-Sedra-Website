@@ -114,3 +114,9 @@ To replace images without code changes later, load slot data from an API and pas
 Slots that are not overridden fall back to the defaults. Crops are stored in source-image pixels, which is the format an image-cropping admin tool would produce.
 
 Several current images are Google Maps and Street View screen captures. Their crops hide the map interface, and their credit lines keep the Google attribution visible. They should be replaced with original photography or properly licensed imagery.
+
+## Frontend design
+
+The public website uses [Creative v7.0.7 by Start Bootstrap](https://github.com/StartBootstrap/startbootstrap-creative) as its design base (upstream commit `b1762d8c690a2379c078c776dc0830bdd81c6f55`). The upstream CSS, including Bootstrap 5.2.3, is vendored at `src/styles/vendor/creative.css`; the masthead image path is adapted to the existing company imagery. Site-specific styling is in `src/styles/creative-adaptation.css`. React controls navigation and forms without third-party form or analytics scripts. The template's MIT license is included under `public/licenses/start-bootstrap-creative.txt`.
+
+The homepage's masthead uses a crop of the existing Street View image, retaining its source credit. Other imagery and credits use the existing media library. The red-orange accent is adjusted for readable contrast. No new project, vacancy, professional credential, or contact detail is asserted by the theme.
