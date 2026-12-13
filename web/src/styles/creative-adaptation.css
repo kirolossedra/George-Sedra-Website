@@ -122,3 +122,22 @@ header.masthead-inner .row { flex-direction: column; }
   .about-profile-copy { text-align: center; }
   .about-profile-portrait { max-width: 14rem; }
 }
+
+/* Instagram's native profile embed supplies the live post grid. */
+.real-estate-instagram { padding-block: clamp(3rem, 5vw, 5rem); }
+.real-estate-instagram-frame {
+  max-width: 48rem;
+  margin-inline: auto;
+  container-type: inline-size;
+  border: 1px solid #dee2e6;
+  border-radius: .75rem;
+  overflow: hidden;
+  background: #fff;
+}
+.real-estate-instagram-frame iframe {
+  display: block;
+  width: 100%;
+  height: 48rem;
+  height: calc(66.667cqw + 230px);
+  border: 0;
+}

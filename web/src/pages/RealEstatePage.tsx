@@ -10,6 +10,25 @@ export default function RealEstatePage() {
   return (
     <>
       <PageHeader title={title} intro={intro} action={{ label: 'Discuss a property', to: '/contact' }} />
+      <section className="page-section real-estate-instagram" id="instagram" aria-labelledby="instagram-title">
+        <div className="container px-4 px-lg-5">
+          <SectionHead title="Latest on Instagram" id="instagram-title" />
+          <div className="real-estate-instagram-frame">
+            <iframe
+              src="https://www.instagram.com/gs_realestateagent/embed/"
+              title="Latest posts from George Sedra for Real Estate on Instagram"
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+          <div className="text-center mt-4">
+            <a className="btn btn-outline-primary rounded-pill px-4 py-2" href="https://www.instagram.com/gs_realestateagent/" target="_blank" rel="noopener noreferrer">
+              <i className="bi bi-instagram me-2" aria-hidden="true" />@gs_realestateagent
+              <span className="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </div>
+      </section>
       <section className="page-section creative-primary text-white" aria-labelledby="property-title">
         <div className="container px-4 px-lg-5">
           <div className="row gx-4 gx-lg-5 justify-content-center text-center">
